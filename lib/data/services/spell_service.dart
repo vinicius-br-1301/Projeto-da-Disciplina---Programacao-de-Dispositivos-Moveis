@@ -6,9 +6,8 @@ import 'magic_http_service.dart';
 class SpellService {
   final MagicHttpService _http;
 
-  // Rota sugerida, não confirmada: pode ser substituída na construção.
-  SpellService({http.Client? client, String endpoint = '/spells'})
-      : _http = MagicHttpService(endpoint, client: client);
+  SpellService({http.Client? client, String endpoint = '/api/spells'})
+    : _http = MagicHttpService(endpoint, client: client);
 
   Future<List<SpellDto>> buscarTodos({int page = 0, int size = 50}) async {
     final itens = await _http.listar(page: page, size: size);

@@ -6,9 +6,8 @@ import 'magic_http_service.dart';
 class SpellSlotService {
   final MagicHttpService _http;
 
-  // Rota sugerida, não confirmada: pode ser substituída na construção.
-  SpellSlotService({http.Client? client, String endpoint = '/spellslots'})
-      : _http = MagicHttpService(endpoint, client: client);
+  SpellSlotService({http.Client? client, String endpoint = '/api/spellslots'})
+    : _http = MagicHttpService(endpoint, client: client);
 
   Future<List<SpellSlotDto>> buscarTodos({int page = 0, int size = 50}) async {
     final itens = await _http.listar(page: page, size: size);
@@ -25,6 +24,8 @@ class SpellSlotService {
       SpellSlotDto.fromJson(await _http.salvar(dto.toRequestJson(), id: id));
 
   Future<void> deletar(String id) => _http.deletar(id);
+
   Future<void> gastarSlot(String id) => _http.acao(id, 'gastar');
+
   Future<void> recuperar(String id) => _http.acao(id, 'recuperar');
 }
