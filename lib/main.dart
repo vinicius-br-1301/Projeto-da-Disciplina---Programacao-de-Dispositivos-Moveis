@@ -2,15 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'data/repositories/campaign_repository_impl.dart';
+import 'data/repositories/character_repository_impl.dart';
 import 'data/repositories/encounter_repository_impl.dart';
 import 'data/repositories/notes_repository_impl.dart';
 import 'data/services/campaign_service.dart';
+import 'data/services/character_service.dart';
 import 'data/services/encounter_calculator_service.dart';
 import 'data/services/notes_service.dart';
 import 'domain/entities/campaign.dart';
+import 'domain/entities/character.dart';
+import 'domain/entities/character_enums.dart';
 import 'domain/entities/notes.dart';
 import 'ui/campaign_screen/campaign_form_screen.dart';
 import 'ui/campaign_screen/campaign_view_model.dart';
+import 'ui/character_screen/character_detail_screen.dart';
+import 'ui/character_screen/character_routes.dart';
+import 'ui/character_screen/character_view_model.dart';
+import 'ui/character_screen/monster_form_screen.dart';
+import 'ui/character_screen/npc_form_screen.dart';
+import 'ui/character_screen/player_form_screen.dart';
 import 'ui/encounter_screen/encounter_view_model.dart';
 import 'ui/home_screen/home_screen.dart';
 import 'ui/notes_screen/notes_form_screen.dart';
@@ -21,11 +31,13 @@ void main() {
   final campaignService = CampaignService();
   final notesService = NotesService();
   final encounterService = EncounterCalculatorService();
+  final characterService = CharacterService();
 
   // 2. Camada de Dados: Implementações dos Repositórios
   final campaignRepository = CampaignRepositoryImpl(campaignService);
   final notesRepository = NotesRepositoryImpl(notesService);
   final encounterRepository = EncounterRepositoryImpl(encounterService);
+  final characterRepository = CharacterRepositoryImpl(characterService);
 
   // 3. Injeção dos Repositórios nos ViewModels via MultiProvider
   runApp(
@@ -37,6 +49,9 @@ void main() {
         ChangeNotifierProvider(create: (_) => NotesViewModel(notesRepository)),
         ChangeNotifierProvider(
           create: (_) => EncounterViewModel(encounterRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CharacterViewModel(characterRepository),
         ),
       ],
       child: const MyApp(),
@@ -66,6 +81,39 @@ class MyApp extends StatelessWidget {
         '/notes-form': (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
           return NotesFormScreen(note: args is Notes ? args : null);
+        },
+        CharacterRoutes.monsterForm: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          return MonsterFormScreen(
+            character: args is Character && args.type == CharacterType.MONSTER
+                ? args
+                : null,
+          );
+        },
+        CharacterRoutes.npcForm: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          return NpcFormScreen(
+            character: args is Character && args.type == CharacterType.NPC
+                ? args
+                : null,
+          );
+        },
+        CharacterRoutes.playerForm: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          return PlayerFormScreen(
+            character: args is Character && args.type == CharacterType.PLAYER
+                ? args
+                : null,
+          );
+        },
+        CharacterRoutes.detail: (context) {
+          final args = ModalRoute.of(context)?.settings.arguments;
+          if (args is Character) {
+            return CharacterDetailScreen(personagemInicial: args);
+          }
+          return const Scaffold(
+            body: Center(child: Text('Personagem não encontrado.')),
+          );
         },
       },
     );

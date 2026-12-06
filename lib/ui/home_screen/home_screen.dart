@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../campaign_screen/campaign_list_screen.dart';
+import '../character_screen/character_list_screen.dart';
 import '../encounter_screen/encounter_calculator_screen.dart';
 import '../notes_screen/notes_list_screen.dart';
 
@@ -18,12 +19,14 @@ class _HomeScreenState extends State<HomeScreen> {
     'Campanhas',
     'Anotações',
     'Calculadora de Encontros',
+    'Personagens',
   ];
 
   final List<Widget> _telas = const [
     CampaignListScreen(),
     NotesListScreen(),
     EncounterCalculatorScreen(),
+    CharacterListScreen(),
   ];
 
   void _selecionarAba(int novoIndice) {
@@ -96,16 +99,51 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.pop(context);
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.groups),
+              title: const Text('Personagens'),
+              selected: _indiceAtual == 3,
+              onTap: () {
+                _selecionarAba(3);
+                Navigator.pop(context);
+              },
+            ),
           ],
         ),
       ),
       body: IndexedStack(index: _indiceAtual, children: _telas),
+
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _indiceAtual,
         onTap: _selecionarAba,
-        selectedItemColor: Theme.of(context).colorScheme.primary,
+
+        type: BottomNavigationBarType.fixed,
+
+        backgroundColor: const Color(0xFF181818),
+
+        selectedItemColor: const Color(0xFFFFFFFF),
+        unselectedItemColor: const Color(0xFF888888),
+
+        selectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
+
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.normal,
+          fontSize: 12,
+        ),
+
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+
+        elevation: 12,
+
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.shield), label: 'Campanhas'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shield),
+            label: 'Campanhas',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.sticky_note_2),
             label: 'Anotações',
@@ -113,6 +151,10 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.calculate),
             label: 'Calculadora',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.groups),
+            label: 'Personagens',
           ),
         ],
       ),
