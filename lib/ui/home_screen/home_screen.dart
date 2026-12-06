@@ -108,10 +108,53 @@ class _HomeScreenState extends State<HomeScreen> {
                 Navigator.pop(context);
               },
             ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.people_outline),
+              title: const Text('Usuários'),
+              onTap: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.pushNamed('/users');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome),
+              title: const Text('Grimório'),
+              onTap: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.pushNamed('/spells');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.bolt),
+              title: const Text('Conjuração'),
+              onTap: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.pushNamed('/spell-castings');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.layers_outlined),
+              title: const Text('Slots de magia'),
+              onTap: () {
+                final navigator = Navigator.of(context);
+                navigator.pop();
+                navigator.pushNamed('/spell-slots');
+              },
+            ),
           ],
         ),
       ),
-      body: IndexedStack(index: _indiceAtual, children: _telas),
+      body: IndexedStack(
+        index: _indiceAtual,
+        children: [
+          for (var i = 0; i < _telas.length; i++)
+            HeroMode(enabled: i == _indiceAtual, child: _telas[i]),
+        ],
+      ),
 
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _indiceAtual,

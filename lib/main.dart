@@ -5,10 +5,18 @@ import 'data/repositories/campaign_repository_impl.dart';
 import 'data/repositories/character_repository_impl.dart';
 import 'data/repositories/encounter_repository_impl.dart';
 import 'data/repositories/notes_repository_impl.dart';
+import 'data/repositories/user_repository_impl.dart';
+import 'data/repositories/spell_repository_impl.dart';
+import 'data/repositories/spell_casting_repository_impl.dart';
+import 'data/repositories/spell_slot_repository_impl.dart';
 import 'data/services/campaign_service.dart';
 import 'data/services/character_service.dart';
 import 'data/services/encounter_calculator_service.dart';
 import 'data/services/notes_service.dart';
+import 'data/services/user_service.dart';
+import 'data/services/spell_service.dart';
+import 'data/services/spell_casting_service.dart';
+import 'data/services/spell_slot_service.dart';
 import 'domain/entities/campaign.dart';
 import 'domain/entities/character.dart';
 import 'domain/entities/character_enums.dart';
@@ -25,6 +33,14 @@ import 'ui/encounter_screen/encounter_view_model.dart';
 import 'ui/home_screen/home_screen.dart';
 import 'ui/notes_screen/notes_form_screen.dart';
 import 'ui/notes_screen/notes_view_model.dart';
+import 'ui/user_screen/user_list_screen.dart';
+import 'ui/user_screen/user_view_model.dart';
+import 'ui/spell_screen/spell_list_screen.dart';
+import 'ui/spell_screen/spell_view_model.dart';
+import 'ui/spell_casting_screen/spell_casting_list_screen.dart';
+import 'ui/spell_casting_screen/spell_casting_view_model.dart';
+import 'ui/spell_slot_screen/spell_slot_list_screen.dart';
+import 'ui/spell_slot_screen/spell_slot_view_model.dart';
 
 void main() {
   // 1. Camada de Dados: Serviços HTTP
@@ -32,12 +48,20 @@ void main() {
   final notesService = NotesService();
   final encounterService = EncounterCalculatorService();
   final characterService = CharacterService();
+  final userService = UserService();
+  final spellService = SpellService();
+  final spellCastingService = SpellCastingService();
+  final spellSlotService = SpellSlotService();
 
   // 2. Camada de Dados: Implementações dos Repositórios
   final campaignRepository = CampaignRepositoryImpl(campaignService);
   final notesRepository = NotesRepositoryImpl(notesService);
   final encounterRepository = EncounterRepositoryImpl(encounterService);
   final characterRepository = CharacterRepositoryImpl(characterService);
+  final userRepository = UserRepositoryImpl(userService);
+  final spellRepository = SpellRepositoryImpl(spellService);
+  final spellCastingRepository = SpellCastingRepositoryImpl(spellCastingService);
+  final spellSlotRepository = SpellSlotRepositoryImpl(spellSlotService);
 
   // 3. Injeção dos Repositórios nos ViewModels via MultiProvider
   runApp(
@@ -52,6 +76,18 @@ void main() {
         ),
         ChangeNotifierProvider(
           create: (_) => CharacterViewModel(characterRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => UserViewModel(userRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SpellViewModel(spellRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SpellCastingViewModel(spellCastingRepository),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => SpellSlotViewModel(spellSlotRepository),
         ),
       ],
       child: const MyApp(),
@@ -74,6 +110,38 @@ class MyApp extends StatelessWidget {
       initialRoute: '/',
       routes: {
         '/': (context) => const HomeScreen(),
+        '/users': (context) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Usuários'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          body: const UserListScreen(),
+        ),
+        '/spells': (context) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Grimório'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          body: const SpellListScreen(),
+        ),
+        '/spell-castings': (context) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Conjuração'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          body: const SpellCastingListScreen(),
+        ),
+        '/spell-slots': (context) => Scaffold(
+          appBar: AppBar(
+            title: const Text('Slots de magia'),
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Colors.white,
+          ),
+          body: const SpellSlotListScreen(),
+        ),
         '/campaign-form': (context) {
           final args = ModalRoute.of(context)?.settings.arguments;
           return CampaignFormScreen(campaign: args is Campaign ? args : null);
