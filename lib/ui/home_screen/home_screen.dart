@@ -20,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
     'Anotações',
     'Calculadora de Encontros',
     'Personagens',
+    'Magias',
   ];
 
   final List<Widget> _telas = const [
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
     NotesListScreen(),
     EncounterCalculatorScreen(),
     CharacterListScreen(),
+    _MagicMenuScreen(),
   ];
 
   void _selecionarAba(int novoIndice) {
@@ -105,6 +107,15 @@ class _HomeScreenState extends State<HomeScreen> {
               selected: _indiceAtual == 3,
               onTap: () {
                 _selecionarAba(3);
+                Navigator.pop(context);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.auto_awesome),
+              title: const Text('Magias'),
+              selected: _indiceAtual == 4,
+              onTap: () {
+                _selecionarAba(4);
                 Navigator.pop(context);
               },
             ),
@@ -199,7 +210,75 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.groups),
             label: 'Personagens',
           ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.auto_awesome),
+            label: 'Magias',
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _MagicMenuScreen extends StatelessWidget {
+  const _MagicMenuScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          'Magias e usuários',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        _moduleTile(
+          context,
+          icon: Icons.people_outline,
+          title: 'Usuários',
+          subtitle: 'Gerenciamento de usuários',
+          route: '/users',
+        ),
+        _moduleTile(
+          context,
+          icon: Icons.auto_awesome,
+          title: 'Grimório',
+          subtitle: 'Catálogo de magias',
+          route: '/spells',
+        ),
+        _moduleTile(
+          context,
+          icon: Icons.bolt,
+          title: 'Conjuração',
+          subtitle: 'Gerenciamento de conjurações',
+          route: '/spell-castings',
+        ),
+        _moduleTile(
+          context,
+          icon: Icons.layers_outlined,
+          title: 'Slots de magia',
+          subtitle: 'Controle de espaços de magia',
+          route: '/spell-slots',
+        ),
+      ],
+    );
+  }
+
+  Widget _moduleTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String route,
+  }) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).pushNamed(route),
       ),
     );
   }
